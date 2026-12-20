@@ -1,0 +1,22 @@
+[
+ {
+  "file": "figures/B2_thematic_evolution.jpg",
+  "caption": "Thematic evolution across four periods, thematic maps and keyword trends."
+ },
+ {
+  "file": "figures/B5_bibliographic_coupling.jpg",
+  "caption": "Bibliographic coupling: national and corridor studies share less than half the references expected by chance."
+ },
+ {
+  "file": "figures/B1_keyword_cooccurrence.jpg",
+  "caption": "Keyword co-occurrence network with Louvain clusters."
+ },
+ {
+  "file": "figures/B3_country_collaboration.jpg",
+  "caption": "Country collaboration among authors."
+ },
+ {
+  "file": "figures/B4_studied_country_cooccurrence.jpg",
+  "caption": "Countries studied together."
+ }
+]
