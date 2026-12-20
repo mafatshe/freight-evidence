@@ -1,9 +1,10 @@
-# Publishes the site/ folder to GitHub Pages on every change.
+# Publishes the evidence dashboard to GitHub Pages.
+# It finds the dashboard folder wherever it sits in the repository (the folder that
+# holds index.html and data/base_records.json), so the upload layout does not matter.
 name: Deploy dashboard
 on:
   push:
     branches: [main]
-    paths: ["site/**"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,8 +19,27 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Find the dashboard folder
+        run: |
+          data_file=$(find . -path ./.git -prune -o -type f -name base_records.json -print | head -n 1)
+          if [ -z "$data_file" ]; then
+            echo "::error::No data/base_records.json found. Upload the site folder (index.html, app.js, config.js, data, figures)."
+            exit 1
+          fi
+          dir=$(dirname "$(dirname "$data_file")")
+          if [ ! -f "$dir/index.html" ]; then
+            echo "::error::Found $data_file but no index.html next to its data folder in $dir."
+            exit 1
+          fi
+          echo "Dashboard folder: $dir"
+          out="$RUNNER_TEMP/pages_site"
+          mkdir -p "$out"
+          tar --exclude=./.git --exclude=./.github -C "$dir" -cf - . | tar -C "$out" -xf -
+          touch "$out/.nojekyll"
+          echo "PAGES_DIR=$out" >> "$GITHUB_ENV"
+          ls -la "$out"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
-        with: { path: site }
+        with: { path: "${{ env.PAGES_DIR }}" }
       - id: deployment
         uses: actions/deploy-pages@v4
